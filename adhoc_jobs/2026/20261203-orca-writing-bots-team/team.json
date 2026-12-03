@@ -1,0 +1,47 @@
+{
+  "groupName": "iasi.AI 编辑部",
+  "repoRoot": "D:\\_context-infrastructure",
+  "templateDir": "templates",
+  "coldRead": {
+    "model": "gemini-4-neon",
+    "effort": "medium"
+  },
+  "bots": [
+    {
+      "name": "ed-zhangdeng",
+      "role": "掌灯 · 总编",
+      "agent": "claude",
+      "model": "glm-5.3",
+      "effort": "max",
+      "lookAround": false,
+      "tidyUp": false
+    },
+    {
+      "name": "ed-ligu",
+      "role": "立骨 · 结构主笔",
+      "agent": "copilot",
+      "model": "gpt-6.1-sol",
+      "effort": null,
+      "lookAround": false,
+      "tidyUp": false
+    },
+    {
+      "name": "ed-chuanshen",
+      "role": "传神 · 声线主笔",
+      "agent": "copilot",
+      "model": "gemini-4-neon",
+      "effort": "medium",
+      "lookAround": false,
+      "tidyUp": false
+    },
+    {
+      "name": "ed-zhuomu",
+      "role": "啄木 · 核查与锐评",
+      "agent": "claude",
+      "model": "glm-5.3-flash",
+      "effort": "max",
+      "lookAround": false,
+      "tidyUp": false
+    }
+  ]
+}

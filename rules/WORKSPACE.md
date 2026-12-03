@@ -38,6 +38,8 @@
 
 ## 快速查询
 
+- `iasi.AI 编辑部` / `orca-writing-bots` → `adhoc_jobs/2026/20261203-orca-writing-bots-team/`（Orca 公众号写作 4-Bot 同步脚本 `orca_team_sync.py`、`team.json` 与 `templates/*.SOUL.md.tmpl`）+ `tools/cold_read_gate.py`（Gate 2 群外自动化真盲读脚本）
+
 <!-- 随着你的项目增长，在这里添加活跃项目的快捷路由 -->
 <!-- 格式：- `project-name` → `adhoc_jobs/project_name/` (说明) -->
 <!-- 示例：- `weather monitor` / `weather_monitor` → `adhoc_jobs/weather_monitor/`（家庭气象数据采集与告警） -->
