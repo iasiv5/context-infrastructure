@@ -39,6 +39,7 @@
 ## 快速查询
 
 - `iasi.AI 编辑部` / `orca-writing-bots` → `adhoc_jobs/2026/20261203-orca-writing-bots-team/`（Orca 公众号写作 4-Bot 同步脚本 `orca_team_sync.py`、`team.json` 与 `templates/*.SOUL.md.tmpl`）+ `tools/cold_read_gate.py`（Gate 2 群外自动化真盲读脚本）
+- `流丹` / `liudan` → `adhoc_jobs/2026/20261211-orca-writing-bot-liudan/`（本机极简单兵写作 Orca Bot：0 自定义 skill、薄 `SOUL.md`、极简 `MEMORY.md`、`gate2_density.py` 与 `orca_bot.py`）
 
 <!-- 随着你的项目增长，在这里添加活跃项目的快捷路由 -->
 <!-- 格式：- `project-name` → `adhoc_jobs/project_name/` (说明) -->
