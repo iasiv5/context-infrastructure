@@ -49,16 +49,13 @@ Date: 2026-05-27 ~ 2026-08-24（2026-10-25 reflector 合并归档）
 
 Date: 2026-10-04 ~ 2026-11-02（2026-10-25 / 11-08 reflector 合并归档）
 
-🟡 Medium: [GHC prompt 格式变更] （10-09）GitHub Copilot 最新版不再支持 `*.prompt.md`，删除 ai-heartbeat 与 wen-zhang-rui-ping 两个 prompt 文件，入口暂用 `.claude/commands/`。
-🟡 Medium: [iasi 跟踪 main 第 14~18 次同步锚点] #14 `72a0bd9`←`e2d50ae`（11 提交 PR #99–#104，iOS skills 外部化到 ios-development-skill）；#15 `7ba1000`←`0656c59`（9 提交 PR #105–#109，零冲突）；#16 `4abd542`←`bb5bebe`（9 提交 PR #110–#114，零冲突）；#17 `9702efd`←`c747317`（18 提交 PR #115–#126：9 个 skill 生态条目 + compressor.md 迁出外部 repo；唯一实质冲突 AGENTS.md 2 hunks 逐段合并——Sub-agent 模型路由取 fork、高能力模型工作模式采纳 main #118 委派澄清，处置基准见 `9702efd` commit message）；#18 `ab5f207`←`cbb596f`（2 提交 PR #127，零冲突）。已知分叉点清单自 #17 确立且后续各次零冲突同步持续确认不变：首位 AGENTS.md 两节（Sub-agent 模型路由 / 高能力模型工作模式），其次 INDEX.md fork 专属条目区；各次 overlay refresh 均完成。
+🟡 Medium: [iasi 跟踪 main 第 14~19 次同步锚点] #14 `72a0bd9`←`e2d50ae`（11 提交 PR #99–#104，iOS skills 外部化到 ios-development-skill）；#15 `7ba1000`←`0656c59`（9 提交 PR #105–#109，零冲突）；#16 `4abd542`←`bb5bebe`（9 提交 PR #110–#114，零冲突）；#17 `9702efd`←`c747317`（18 提交 PR #115–#126：9 个 skill 生态条目 + compressor.md 迁出外部 repo；唯一实质冲突 AGENTS.md 2 hunks 逐段合并——Sub-agent 模型路由取 fork、高能力模型工作模式采纳 main #118 委派澄清，处置基准见 `9702efd` commit message）；#18 `ab5f207`←`cbb596f`（2 提交 PR #127，零冲突）；#19 `75891bf`←`6811a4f`（2 提交 PR #128：SKILL_ECOSYSTEM.md 新增 live2d-modifier-skill 条目，零冲突纯增益）。已知分叉点清单自 #17 确立且后续各次零冲突同步持续确认不变：首位 AGENTS.md 两节（Sub-agent 模型路由 / 高能力模型工作模式），其次 INDEX.md fork 专属条目区；各次 overlay refresh 均完成。
 
 <!-- 2026-10-25 reflector GC：将 05-27~08-24 的 21 个条目折叠为 6 条合并记录（ob-harness 里程碑链 / harness engineering 叙事线 / harness 互检方法论 / skill 与写作体系里程碑 / LLM cache billing / EU CRA 背景），详情以子仓 memory、adhoc_jobs 文章本体与 rules/skills 文件为权威；10-04/10-08/10-16 三次同步摘要折叠为 #14~#16 锚点单条（沿用 09-07 GC"保留近期锚点、折叠历史摘要、当天新鲜观测不折叠"口径），10-09 GHC prompt 格式条目保留。被删 🔴（05-29 种子骨架、05-31 心跳状态闭环、06-04 跨平台重构、06-09/06-13 ob 爆发期与 V1.1、06-15 internal writing 构架、07-29 双设计轨道）均已由 SOP/入口文件/skill 文件/子仓 memory 固化，或已并入上方里程碑链。无 🟢 条目需要回收；未新增 rules/ 晋升（本次 merge 分叉点处置已由 bestpractice_forked_upstream_sync 流程 + commit message + memory 清单覆盖）。observer 因当天条目已存在记 skipped。继承 2026-09-07/09-15 两轮 GC 注记所涉条目均已消化。-->
 
 <!-- 2026-11-08 reflector GC：#17（10-25）与 #18（11-02）两条全文折叠并入上方「第 14~18 次同步锚点」单条（沿用 09-07 / 10-25 GC 口径：保留近期锚点、折叠历史摘要、当天新鲜观测不折叠），#17 的 AGENTS.md 冲突处置要点与已知分叉点清单保留在锚点行内，权威处置基准仍是 `9702efd` commit message；10-09 GHC prompt 格式条目继续保留（迁移已由 .claude/commands/ 结构固化，下次 GC 可评估丢弃）；无 🟢 条目需要回收；无新 rules/ 晋升（同步流程与 overlay 陷阱均已由 bestpractice_forked_upstream_sync / bestpractice_external_skill_overlay 固化）；当天 #19 新鲜观测不折叠。-->
 
-Date: 2026-11-08
-
-🟡 Medium: [iasi 跟踪 main 第十九次同步（零冲突纯增益）] merge commit `75891bf` 合并 `origin/main` `6811a4f`（从上次基线 `ab5f207` 增量 2 个提交，仅 PR #128：SKILL_ECOSYSTEM.md 新增 live2d-modifier-skill 条目一行）。零冲突；语义抽查通过——iasi 自 ab5f207 未动过 SKILL_ECOSYSTEM.md，纯 main 增益按决策表规则 4 整体采纳。已知分叉点清单不变（首位仍是 AGENTS.md 两节，其次 INDEX.md fork 专属条目区）。overlay refresh：writing-skill `df2f0a0`→`35f100f` fast-forward（仅 skills/workflow_internal_writing.md +7/-3，内容层无 src 变更，免重装）；本机无 pip 按已知陷阱 CLI 层留主力机（install_overlays --check 全部就绪，路由表 9 条路径全部可达）。下次增量起点锚定 `75891bf`。
+<!-- 2026-12-11 reflector GC：#19（11-08）折叠并入上方「第 14~19 次同步锚点」单条（沿用 09-07 / 10-25 / 11-08 口径），#19 的 overlay refresh 细节（writing-skill df2f0a0→35f100f 内容层变更）以 `b5ddcbf` commit 为权威；11-08 GC 预留评估的 10-09 GHC prompt 格式条目本轮丢弃——迁移已由 .claude/commands/（ai-heartbeat / wen-zhang-rui-ping 双命令就位）结构固化，记忆层不再保留指针；#20（12-07）与 #21（12-11 当天）保留为近期新鲜观测；无 🟢 条目需要回收；无新 rules/ 晋升（同步流程、overlay 陷阱、已知分叉点清单均已由 bestpractice_forked_upstream_sync / bestpractice_external_skill_overlay / 6fe16eb commit message 固化；上游两段式 reflector 设计维持「已记未采」，待主人决策是否采纳为 /ai-heartbeat 演进方向）。observer 因当天条目已存在记 skipped。-->
 
 Date: 2026-12-07
 
