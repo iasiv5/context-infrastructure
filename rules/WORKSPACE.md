@@ -14,6 +14,7 @@
 - 通用调研报告：`contexts/survey_sessions/`
 - 思考 / 复盘 / 方法论：`contexts/thought_review/`
 - 每日日志：`contexts/daily_records/`
+- ZPD 每日认知文（认知画像、选题索引与成稿）：`contexts/zpd/`
 - 个人画像备份（语气档案等，live 版在 dsh 插件数据目录）：`contexts/profiles/`
 - AI 会话归档：`contexts/ai_sessions/<source>/`（使用 ai_session_export 生成；搜索流程见 `rules/skills/ai_session_search_archive.md`）
 
