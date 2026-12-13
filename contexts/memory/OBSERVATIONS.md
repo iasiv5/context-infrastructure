@@ -64,3 +64,8 @@ Date: 2026-12-07
 Date: 2026-12-11
 
 🟡 Medium: [iasi 跟踪 main 第二十一次同步（already-up-to-date，零新增提交）] `origin/main` 仍停在 `74511fb`（即 merge-base），上次 `6fe16eb` 合并后 main 无新增提交，无 merge commit 产生，基线锚点保持 `6fe16eb` 不动。按 bestpractice_forked_upstream_sync 验收标准未短路：机械体检 `check_repo_health.py --post-sync` 通过（236 个 .md 无冲突标记、INDEX 45 链接可达、锚点可达 HEAD 且 origin/main 零领先）；overlay refresh——writing-skill 仍为 `cf0bcc0`（fetch 无新提交，stub 路由表路径全部可达，`install_overlays --check` exit 0），本机仍无 pip，第 20 次同步记录的 src 层重装（PR #39 rules.py）继续留在主力机。已知分叉点清单不变。下次增量起点仍锚定 `6fe16eb`。
+
+Date: 2026-12-13
+
+🟡 Medium: [hook 清单 schema 适配（未提交）] `.github/hooks/ai-heartbeat.session-start.json` 工作树改动：`SessionStart`→`sessionStart`、移除 `windows`/`linux` 平台键改为 `command` + `bash` echo 回退、`timeout`→`timeoutSec`、顶层新增 `version: 1`——宿主 hook manifest 格式对齐，属提醒面载体变更，heartbeat 状态链（preflight/status_cli）未动。改动待提交。
+🟡 Medium: [模型分层周末实验文章收口（12-12 晚，24h 窗口补记）] commit `7c82314` 落盘《周末实验：让便宜模型干体力活，贵模型只管拍板》至 `contexts/blog/content/2026-12-12-model-tiering-weekend-lab.md`，连同流丹独立子代理派发脚本（`run_subagent.sh`）与完整任务留档（`adhoc_jobs/writing/20261212-model-tiering-weekend-lab/`，brief/验收/4 轮冷读/6 份草稿）。实测结论：按 token 计费后模型分层的拦路项是 Harness 三件事——任务分派标准、只读权限锁死、停手条件写法。记忆池 12-12 当天无条目，本次补记。
