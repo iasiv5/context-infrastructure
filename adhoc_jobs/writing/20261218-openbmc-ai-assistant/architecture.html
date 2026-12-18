@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenBMC AI 助手 · 整体架构</title>
+<style>
+  body{margin:0;padding:16px;background:var(--background,#fff);color:var(--foreground,#171717);font-family:var(--font-sans,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif);font-size:14px;line-height:1.55;}
+  h1{font-size:16px;font-weight:650;margin:0 0 4px;}
+  .sub{color:var(--muted-foreground,#737373);font-size:12.5px;margin:0 0 14px;}
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;}
+  .node{flex:1 1 168px;min-width:168px;background:var(--card,#fafafa);border:1px solid var(--border,#e5e5e5);border-radius:var(--radius,8px);padding:12px 13px;position:relative;}
+  .node h3{margin:0 0 6px;font-size:13.5px;font-weight:620;}
+  .node p{margin:0 0 4px;color:var(--muted-foreground,#737373);font-size:12px;}
+  .arrow{align-self:center;color:var(--muted-foreground,#a3a3a3);font-size:17px;padding:0 7px;flex:0 0 auto;user-select:none;}
+  .tag{display:inline-block;background:var(--secondary,#f5f5f5);color:var(--secondary-foreground,#404040);border-radius:4px;padding:1px 6px;font-size:11px;margin:2px 3px 0 0;font-family:var(--font-mono,ui-monospace,SFMono-Regular,monospace);}
+  .tag.hot{background:color-mix(in srgb,var(--primary,#2563eb) 12%,transparent);color:var(--primary,#2563eb);}
+  .sse{margin:8px 2px 0;color:var(--muted-foreground,#737373);font-size:12px;}
+  .sse b{color:var(--foreground,#171717);font-weight:600;}
+  .band{margin-top:14px;border:1px dashed var(--border,#d4d4d4);border-radius:var(--radius,8px);padding:12px 14px;}
+  .band h2{margin:0 0 9px;font-size:12.5px;color:var(--muted-foreground,#737373);font-weight:650;letter-spacing:.04em;}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;}
+  .step{flex:1 1 220px;min-width:220px;background:var(--card,#fafafa);border:1px solid var(--border,#e5e5e5);border-radius:var(--radius,8px);padding:9px 11px;font-size:12.5px;}
+  .step .n{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:var(--primary,#2563eb);color:var(--primary-foreground,#fff);font-size:11px;margin-right:6px;font-weight:650;}
+  .step .m{font-family:var(--font-mono,ui-monospace,SFMono-Regular,monospace);font-size:11.5px;}
+  .aside{margin-top:8px;color:var(--muted-foreground,#737373);font-size:12px;}
+  .aside b{color:var(--foreground,#171717);}
+  .kv{display:flex;gap:8px;flex-wrap:wrap;}
+  .kv .cell{flex:1 1 260px;min-width:260px;font-size:12.5px;}
+  .foot{margin-top:12px;color:var(--muted-foreground,#a3a3a3);font-size:11.5px;}
+  code{font-family:var(--font-mono,ui-monospace,SFMono-Regular,monospace);font-size:11.5px;background:var(--secondary,#f5f5f5);border-radius:4px;padding:0 4px;}
+</style>
+</head>
+<body>
+  <h1>OpenBMC AI 助手 · 整体架构</h1>
+  <p class="sub">浏览器 → 同源反代 → BMC 上的 agent 服务 → LLM provider；WebUI 登录即 AI 权限，登出即失权。</p>
+
+  <div class="flow">
+    <div class="node">
+      <h3>浏览器 · OpenBMC WebUI</h3>
+      <p>webui-vue · AI 助手页（AppLayout 路由组）</p>
+      <p>SSE 解析：fetch + ReadableStream</p>
+      <span class="tag">会话历史抽屉</span><span class="tag">provider 抽屉</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <h3>同源反向代理</h3>
+      <p><code>/agent/</code> 前缀转发</p>
+      <p>免跨域 · agent 地址为前端固定常量</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <h3>BMC · bmc-agent.service</h3>
+      <p>Node.js 22 · 单文件 bundle <code>agent.mjs</code>（约 4.3MB，装于 rofs）</p>
+      <span class="tag hot">run_command</span><span class="tag hot">read_file</span><span class="tag hot">write_file</span><span class="tag hot">read_journal</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <h3>pi-agent-core + pi-ai</h3>
+      <p>agent 循环 · provider 抽象</p>
+      <p>工具调用编排 · SSE 事件生成</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <h3>LLM providers（10 + 2）</h3>
+      <span class="tag">zai-coding-cn 默认</span><span class="tag">deepseek</span><span class="tag">openai</span><span class="tag">anthropic</span><span class="tag">google</span><span class="tag">openrouter</span><span class="tag">kimi-coding</span><span class="tag">moonshotai-cn</span><span class="tag">minimax-cn</span><span class="tag">qwen-token-plan-cn</span>
+      <p style="margin-top:6px;">自定义兼容：<code>openai-compatible</code> / <code>anthropic-compatible</code>（可接 vLLM / Ollama）</p>
+    </div>
+  </div>
+  <p class="sse"><b>↩ SSE 流式回传</b>：事件 <code>text | tool | tool_result | error | done</code>——每次工具调用与输出实时可见，进行到哪一步一目了然。</p>
+
+  <div class="band">
+    <h2>鉴权链 · 权限模型零新增</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span>WebUI 登录 bmcweb，持有 <span class="m">SESSION</span> cookie——它就是 AI 凭证，用户不输入任何 LLM key</div>
+      <div class="step"><span class="n">2</span>agent 取 cookie 值作 <span class="m">X-Auth-Token</span>，调本机 bmcweb <span class="m">GET /redfish/v1/Managers/bmc</span></div>
+      <div class="step"><span class="n">3</span>200 放行 · 401 会话失效（重登即解）· 403 权限不足（或 CSRF 失配）→ <b>登出即失权</b>；入口只验会话有效性，工具面以 root 执行、不区分 WebUI 角色</div>
+    </div>
+    <p class="aside">LLM API key 由管理员在 provider 抽屉单独配置（存 <code>credentials.json</code>，0600），与 WebUI 会话完全解耦。</p>
+  </div>
+
+  <div class="band">
+    <h2>镜像集成与部署</h2>
+    <div class="kv">
+      <div class="cell"><b>构建</b>：<code>nodejs-bin</code>（官方 arm64 预编译 v22.21.1）+ <code>bmc-agent</code> recipe（git 拉开源仓 · SRCREV 钉 <span class="m">ae23a90</span> · npm build）</div>
+      <div class="cell"><b>落盘</b>：<code>agent.mjs</code> 进 rofs <code>/usr/share/bmc-agent/</code>；<code>/var/lib/bmc-agent/</code> 为 rwfs 热替换位（开发期免刷机）</div>
+      <div class="cell"><b>体积</b>：整镜像 rofs（squashfs-xz）实测 64.1MiB ≤ 80MiB 门限（2026-12-16 实测）</div>
+    </div>
+  </div>
+
+  <p class="foot">与文章《把 LLM 助手装进 BMC：OpenBMC 上的 AI 助手完整落地》配套 · 链接与版本锚点见文内参考链接。</p>
+</body>
+</html>
