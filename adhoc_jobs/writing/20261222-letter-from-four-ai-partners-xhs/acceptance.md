@@ -8,7 +8,7 @@
 
 - `index.html` — 卡组源文件（字体内置 5 套 / 808KB，背景特效 inkflow 定格 12.5s，渲染可复现）
 - `output/xhs-01-cover.png` — 封面：大标题 + 台灯实拍 + 导语
-- `output/xhs-02-four-desks.png` — 四人工位（01 落墨 / 02 高小白 / 03 Win11 / 04 a0-dev）
+- `output/xhs-02-four-desks.png` — 四人工位（01 落墨 / 02 小白 / 03 Win11 / 04 a0-dev）
 - `output/xhs-03-harness.png` — 「给 AI 修路，也对自己下狠手」正文 + 右栏 3 个数据点（65 分 / 仅备份 / 87 篇）
 - `output/xhs-04-guardrails.png` — 「立最严的护栏，其实是为了放手」外人看 VS 真实共事对比
 - `output/xhs-05-pushback.png` — 三句反驳（少装修厨房 / 写不进诊断脚本的生活 / 允许自己离线）
