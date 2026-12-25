@@ -45,6 +45,10 @@ Linux 服务器上 Antigravity CLI（gemini-4-argon-high）与 voice-lora 服务
 - **lint 调用**（宿主 python3 无 pip、ensurepip 被禁，勿走 pip install；PYTHONPATH 直跑已验证）：
 
 ```bash
+# 档位 1（AI 猫笔刀，默认）：走薄包装，自动应用 O5 豁免与硬/稳精确分级（不改上游 clone）
+python3 adhoc_jobs/2026/20261211-orca-writing-bot-liudan/tier1_prose_lint.py <文章路径>
+
+# 档位 2 / 通用长文：直跑上游原版 CLI
 PYTHONPATH=external_skills/writing-skill/src python3 -m writing_skill.external_prose_lint_cli <文章路径>
 ```
 
@@ -95,16 +99,27 @@ python3 $D/style_blind_pack.py score <结果目录>/stylecheck-N.md <结果目�
 - **2026-12-25 降级为只记录**：四稿对照里，主人打分最高的 Opus 稿被盲评认得最准（把握 92.8），盲评与主人判断方向相反。在它和主人打分对上之前，Gate 3 只记录不判定，不据此返修。
 - **校准观察期（前 3 篇）**：上线前先跑正对照（`--control ref`，两段都是原文，量评审在完全分不出时的基线）和负对照（v5 稿），确认评审有区分度。观察期内 Gate 3 只记录：`PASS/WATCH`、骗过率和「仿写破绽」全文记入 `acceptance.md` 交主人，不触发强制返修、不阻断交付；若 Gate 2 还有剩余轮次且破绽明显，最多据「仿写破绽」修 1 轮。等主人把这 3 篇的主观评分和骗过率对上，再决定阈值和是否升为硬门槛。
 
-### O5. Gate 1 的四项 REVIEW 在档位 1 预期豁免
+### O5. Gate 1 在档位 1 的八项豁免、精准分级与新增规则（2026-12-25 校准定稿）
 
-以下四项是上游长文的预设，和档位 1 体裁相反。`acceptance.md` 里直接写「档位 1 预期豁免」，主编**不得**为了消掉它们去补字数、加小标题、加链接或合并长单句段：
+上游 `external_prose_lint_cli` 不支持配置覆盖；档位 1 统一调用薄包装 `adhoc_jobs/2026/20261211-orca-writing-bot-liudan/tier1_prose_lint.py`（内部调用上游 `writing_skill.scanner.scan_text`，上游 clone 零改动），自动落实以下豁免、分级与新增拦截：
 
-- `char_count < 2000`：档位 1 单题 800–1300 字。
-- `h2_count = 0`：档位 1 不用 `##`，用 `……` 换气。
-- `embedded_links < 3`：公众号正文不支持外链；来源留在 source_contract。
-- `single_sentence_paragraph`：50 字以上的逗号长溜单句段预期豁免；20 字以内的电报体短句段仍须合并。
-
-硬零项（禁词、「不是……，而是」、「当……时」、中英括号互注、书名号标题等）不豁免，按 WRITING_VOICE 第七节处理。
+- **八项 `EXEMPT`（预期豁免，不计入 findings；主编不得为消掉它们凑字数、加小标题、加链接或强改口语）**：
+  - `char_count < 2000`：档位 1 单题 800–1300 字，夜报 1200–2000 字。
+  - `h2_count`：上游要求 1–4 个 H2，与档位 1 相反；档位 1 零 H2 由新增 `tier1_h2_forbidden` 反向硬拦。
+  - `embedded_links < 3`、`repeated_url`、`domain_anchor`：公众号正文不支持外链，来源留在 source_contract。
+  - `single_sentence_paragraph`：50 字以上的逗号长溜单句段预期豁免；叙事上的 20 字以内电报体短句段连排仍须合并（纯数据清单行除外）。
+  - `number_density`：31 篇原文 90.3% 命中；数字质量改由 WRITING_VOICE §3.8 参照物纪律把关。
+  - `bei_passive`：31 篇原文 90.3% 命中；单个口语「被」放行，但连续被动排比仍由 `passive_parallelism` 硬拦。
+- **保留 `REVIEW`**：`quotes` 不豁免（直接引语可用，概念词引号仍需主编逐条核清）。
+- **精确分级与降级（校准证明属猫笔刀本人写法）**：
+  - 单字「硬」「稳」：普通词/技术词/日常口语动词（硬分叉、硬伤、硬扛、硬刚、硬兜、稳住、企稳、维稳、稳市等）放行；明确评价性用法（很硬、硬核、硬门槛、很稳、最稳、比较稳、走得稳等）仍 `HARD`；其余未分类单字降为 `REVIEW`。
+  - 6 个日常/金融实词直接放行：算账、账本、撑不住、一地鸡毛、击穿、结构性。
+  - `when_clause`：排除「当年/当时…的时候」正则误伤；「在…的时候」降为 `REVIEW`；英文直译「当…时」仍 `HARD`。
+  - `bracket_gloss`：补全放行股票/期货/型号代码（如 `hk8007`、`lh2703`）；真中英互注仍 `HARD`。
+  - `not_x_but_y`、`polarity` 及 5 个轻过渡词（值得、值得一提、毫无疑问、需要注意的是、这意味着）降为 `REVIEW`；其余重度 AI 腔禁词、破折号、元前导、标题书名号、裸 URL、被动排比仍 `HARD`。
+- **档位 1 新增规则（P1–P8，全部留在包装层）**：
+  - `HARD`：`bold_overuse`（全文加粗 >2 处或独立加粗金句）、`ending_homework`（结尾布置作业）、`transition_cliche`（过渡套话/翻译腔转折/假熟络）、`advisor_parallel`（总分总加粗路标/先说结论）、`tier1_h2_forbidden`（正文出现 `##` 小标题）、`self_elevation_and_slang`（自我抬高与熟络表演词）。
+  - `REVIEW`：`report_relay`（英文改写转述汇报句）、`exclamation_mark`（非引语感叹号，已排除引号与 `>` 引用块）、`source_spam`（同一来源「据XX…」重复 ≥2 次）。
 
 ### O6. writer 输入与模型
 
