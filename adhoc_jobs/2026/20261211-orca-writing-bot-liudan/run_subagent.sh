@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # 给流丹派一个独立上下文的子代理：没有工具，只看得到显式传入的文件。
 # 用法：run_subagent.sh <角色> <结果目录> <指令文件> [材料文件...]
-# 角色：writer（起草）、factcheck（事实核查）、coldread（盲冷读）
-# 模型在脚本里按角色写死，全部是 github-copilot/gemini-4-neon:medium。
+# 角色：writer（起草）、factcheck（事实核查）、coldread（盲冷读）、stylecheck（风格保真盲评）
+# 模型配置集中放在同目录 subagent_models.conf（以后换主写手或接入新模型只需改该文件）。
+# 同名环境变量（WRITER_MODEL / FACTCHECK_MODEL / COLDREAD_MODEL / STYLECHECK_MODEL / ALLOWED_MODELS）
+# 优先于配置文件，所有角色解析出的模型均须在 ALLOWED_MODELS 白名单内。
+# stylecheck 强制跨模型家族：参照结果目录 runs.tsv 最后一条 writer 记录（无则取解析出的 WRITER_MODEL），
+# STYLECHECK_MODEL 留空时自动选白名单里第一个不同家族的模型，显式指定同家族则退出码 2。
 # 每次调用在结果目录的 runs.tsv 里加一行：模型、退出码、耗时、峰值内存、token、费用。
 set -uo pipefail
 
@@ -15,13 +19,11 @@ readonly GATE=${HOME}/workspace/01_docs/agent-ops/tools/resource-gate.sh
 readonly TIME_BIN=/usr/bin/time
 readonly TIMEOUT_S=${ROLE_TIMEOUT:-540}
 
-case "$role" in
-  writer | factcheck | coldread) spec='github-copilot/gemini-4-neon:medium' ;;
-  *)
-    echo "未知角色：$role（可用：writer factcheck coldread）" >&2
-    exit 2
-    ;;
-esac
+readonly SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=subagent_model_lib.sh
+source "$SCRIPT_DIR/subagent_model_lib.sh"
+
+spec=$(resolve_subagent_model "$role" "$outdir") || exit $?
 
 if [[ ! -x "$TIME_BIN" ]]; then
   echo "缺少 $TIME_BIN，没法计时，未执行：$role" >&2
