@@ -118,7 +118,7 @@ python3 $D/style_blind_pack.py score <结果目录>/stylecheck-N.md <结果目�
   - `bracket_gloss`：补全放行股票/期货/型号代码（如 `hk8007`、`lh2703`）；真中英互注仍 `HARD`。
   - `not_x_but_y`、`polarity` 及 5 个轻过渡词（值得、值得一提、毫无疑问、需要注意的是、这意味着）降为 `REVIEW`；其余重度 AI 腔禁词、破折号、元前导、标题书名号、裸 URL、被动排比仍 `HARD`。
 - **档位 1 新增规则（P1–P8，全部留在包装层）**：
-  - `HARD`：`bold_overuse`（全文加粗 >2 处或独立加粗金句）、`ending_homework`（结尾布置作业）、`transition_cliche`（过渡套话/翻译腔转折/假熟络）、`advisor_parallel`（总分总加粗路标/先说结论）、`tier1_h2_forbidden`（正文出现 `##` 小标题）、`self_elevation_and_slang`（自我抬高与熟络表演词）。
+  - `HARD`：`bold_overuse`（全文加粗 >4 处或独立加粗金句）、`ending_homework`（结尾布置作业）、`transition_cliche`（过渡套话/翻译腔转折/假熟络）、`advisor_parallel`（总分总加粗路标/先说结论）、`tier1_h2_forbidden`（正文出现 `##` 小标题）、`self_elevation_and_slang`（自我抬高与熟络表演词）。
   - `REVIEW`：`report_relay`（英文改写转述汇报句）、`exclamation_mark`（非引语感叹号，已排除引号与 `>` 引用块）、`source_spam`（同一来源「据XX…」重复 ≥2 次）。
 
 ### O6. writer 输入与模型
@@ -127,13 +127,15 @@ python3 $D/style_blind_pack.py score <结果目录>/stylecheck-N.md <结果目�
 - writer 提示词写明：范例只学节奏、话题切换和查证习惯；范例里的事实一条都不能进正文；口头禅、粗口、财经黑话和 `LINT:` 行列出的词禁抄。
 - **模型不写死**：各角色模型由 `adhoc_jobs/2026/20261211-orca-writing-bot-liudan/subagent_models.conf` 统一管理（2026-12-25 起主写手为 Claude Opus 5.5 medium：四稿对照中换 Opus 比基线高 10 分，为最大变量；以后随新模型更换）。换主写手或加新模型只改这个配置文件；同名环境变量可临时覆盖。stylecheck 永远自动避开写手的模型家族；factcheck、coldread 默认 Neon。
 
-### O8. Gate 2 冷读读者改为目标读者（2026-12-25）
+### O8. Gate 2 冷读读者改为目标读者与术语豁免（2026-12-25，2026-12-26 增补）
 
 上游冷读提示词的读者是「地铁上的普通上班族」。档位 1 的读者是一线工程师和泛技术读者，四稿对照中冷读四稿全部卡在 bitbake、QEMU 这类固件术语上，且主人打分最高的稿冷读最差，说明读者设定不对。档位 1 冷读提示词里的读者身份统一改为：「一个在用 AI 写代码的一线软件或固件工程师，熟悉 Git、CI、命令行，不熟悉作者所在的具体项目」。其余提示词与放行线不变。标准文件：`adhoc_jobs/2026/20261211-orca-writing-bot-liudan/coldread_prompt_tier1.md`。
 
-### O7. 档位 1 默认不配图
+- **冷读术语豁免（2026-12-26）**：冷读因 AI/工程术语或主人自有工具名判 BLOCK 时，主编**不据此删除术语**（仍遵循 WRITING_VOICE §5 保留行业原词与自有工具名，必要时仅在首次出现处补极短括号全称或半句托底），而是交付时注明该阻塞项，并建议主人补对应真实工具截图或公众号旧文互链。
 
-上游验收标准 6（短文至少 1 张像素风 WebP 图 + 目视 Visual QC）和「配图」一节在档位 1 **不执行**。只有主人点名要图，或正文有必须外化的对比数据时，才走上游配图流程。
+### O7. 档位 1 默认不生成 AI 概念配图，主动提醒补一手原图/截图与旧文互链（2026-12-26 修订）
+
+上游验收标准 6（短文至少 1 张像素风 WebP 图 + 目视 Visual QC）和「配图」一节在档位 1 **不执行**——默认不生成复读正文的 AI 概念手绘图。当正文出现一手论文数据或主人亲历工具时，交付主动提醒主人补 1–2 张一手论文原图或真实工具面板截图，以及公众号旧文互链；只有主人明确点名要生成配图时，才走上游配图流程。
 
 ## 与 main 同步的关系
 

@@ -116,10 +116,10 @@ DANG_TIME_NOUN_RE = re.compile(r"^当[年时前地下初晚天日月]")
 # Tier 1 新增规则 P1–P8（主人 2026-12-25 拍板全收，全部留在档位 1 包装层）
 # ---------------------------------------------------------------------------
 
-# P1: 加粗泛滥（全文 >2 处）或整段独立加粗金句 — HARD
+# P1: 加粗泛滥（全文 >4 处）或整段独立加粗金句 — HARD
 BOLD_SPAN_RE = re.compile(r"\*\*[^*\n]{2,80}\*\*")
 STANDALONE_BOLD_SENT_RE = re.compile(r"^\*\*[^*\n]{6,40}[。！？]\*\*$", re.M)
-BOLD_MAX_ALLOWED = 2
+BOLD_MAX_ALLOWED = 4
 
 # P2: 结尾给读者布置作业 — HARD
 ENDING_HOMEWORK_RE = re.compile(
@@ -428,7 +428,7 @@ def scan_text_tier1(text: str, path: str = "<stdin>") -> Tier1Report:
     # Tier 1 新增规则 P1–P8
     # -----------------------------------------------------------------------
 
-    # P1: bold_overuse (HARD) — 全文加粗 >2 处或出现独立加粗金句
+    # P1: bold_overuse (HARD) — 全文加粗 >4 处或出现独立加粗金句
     bold_matches = list(BOLD_SPAN_RE.finditer(scan))
     standalone_bolds = list(STANDALONE_BOLD_SENT_RE.finditer(scan))
     p1_hits: list[Tier1Hit] = []
@@ -449,7 +449,7 @@ def scan_text_tier1(text: str, path: str = "<stdin>") -> Tier1Report:
             has_finding=len(p1_hits) > 0,
             hits=p1_hits[:40],
             note=f"档位 1 新增 P1：全文加粗={len(bold_matches)}（上限 {BOLD_MAX_ALLOWED}），独立加粗金句={len(standalone_bolds)}",
-            rule="WRITING_VOICE §3之二 / §5：全文加粗最多 2 处，且不写整段独立加粗金句口号。",
+            rule="WRITING_VOICE §3之二 / §5：全文段内加粗最多 4 处（允许 2–4 处关键概念词或核心判断句），且不写整段独立加粗金句口号。",
         )
     )
 

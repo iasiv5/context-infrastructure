@@ -124,14 +124,24 @@ class Tier1ProseLintTests(unittest.TestCase):
         self.assertEqual(rep_ai.hard_finding_count, 2)  # em_dash + banned_word
 
     def test_p1_to_p7_new_rules(self) -> None:
-        # P1 bold_overuse: >2 bolds or standalone bold maxim -> HARD
+        # P1 bold_overuse: >4 inline bolds or standalone bold maxim -> HARD
         rep_p1 = scan_text_tier1("# 标题\n\n**能变成检查的，就别留成文字。**\n")
         cm1 = {c.id: c for c in rep_p1.checks}
         self.assertEqual(cm1["bold_overuse"].level, "HARD")
         self.assertTrue(cm1["bold_overuse"].has_finding)
 
-        rep_p1_ok = scan_text_tier1("# 标题\n\n这里**有一处加粗**，那里**有第二处加粗**。\n")
+        rep_p1_ok = scan_text_tier1(
+            "# 标题\n\n这里**有一处加粗**，那里**有第二处加粗**，再加**第三处加粗**，还有**第四处加粗**。\n"
+        )
         self.assertFalse({c.id: c for c in rep_p1_ok.checks}["bold_overuse"].has_finding)
+
+        rep_p1_too_many = scan_text_tier1(
+            "# 标题\n\n这里**一处加粗**，**二处加粗**，**三处加粗**，**四处加粗**，**五处加粗**。\n"
+        )
+        cm1_many = {c.id: c for c in rep_p1_too_many.checks}
+        self.assertEqual(cm1_many["bold_overuse"].level, "HARD")
+        self.assertTrue(cm1_many["bold_overuse"].has_finding)
+        self.assertEqual(cm1_many["bold_overuse"].count, 5)
 
         # P2 ending_homework -> HARD
         rep_p2 = scan_text_tier1("# 标题\n\n明天不妨先翻一遍你自己的配置，下次你改代码前先问自己一句。\n")
