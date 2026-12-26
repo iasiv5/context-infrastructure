@@ -1,0 +1,5 @@
+=== GATE 2 DENSITY CHECK (cjk_chars=1325, threshold=3.00/千字, mode=2-round-stable) ===
+Article: /home/ubuntu/workspace/context-infrastructure/contexts/blog/content/2026-12-26-big-sleep-theory.md
+  Round 1 [coldread-5.md]: REREAD_COUNT=3 | density=2.26/千字 | TERMINAL_VERDICT=SHIP -> PASS
+  Round 2 [coldread-6.md]: REREAD_COUNT=4 | density=3.02/千字 | TERMINAL_VERDICT=BLOCK -> FAIL (verdict=BLOCK; density 3.02/千字 > threshold 3.00/千字)
+GATE2_RESULT: BLOCKED (coldread-6.md: verdict=BLOCK; density 3.02/千字 > threshold 3.00/千字)

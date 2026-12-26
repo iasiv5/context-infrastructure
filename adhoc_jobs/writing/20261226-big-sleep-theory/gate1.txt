@@ -1,0 +1,56 @@
+# tier1-prose-lint (AI 猫笔刀): contexts/blog/content/2026-12-26-big-sleep-theory.md
+cjk_chars=1325 | prose_paragraphs=15 | h2=0 | md_links=0 | quotes=1 | numbers_total=14 (≈10/千汉字)
+tier1_findings=2 (hard=0, review=2, exempt=8) | upstream_hard=1
+
+## FINDINGS（需处理）
+
+### [quotes] count=1 [REVIEW] (仅直接引语可用；概念词引号应去掉。)
+Locations:
+  L25: …25 年流行过的一句话：「AI 的东西如果学得慢，那就不用学了，反正学会也过时了」。到了 2026 年，这句话换了个说法，就成了大睡理论。↵…
+Rule / Question:
+  COMMUNICATION.md：不用引号包裹普通概念词（除非绝对有歧义）。external writing 纠正模式：只有直接引用他人原话才用引号；概念提述、伪强调、拿腔拿调一律去掉。
+  → 下列每一处是否是直接引语？不是则去掉引号。
+
+### [banned_word_review] count=2 [REVIEW] (档位 1 降级项：未分类单字硬/稳或 5 个轻过渡词（值得/值得一提/毫无疑问/需要注意的是/这意味着），交主编判断)
+Locations:
+  L31: [值得] …↵是否睡去，看的是活是否值得我们边睡边等 AI。而判断活是否值得等，得先看得懂 AI 进步的节奏和方…
+  L31: [值得] …边等 AI。而判断活是否值得等，得先看得懂 AI 进步的节奏和方向。
+Rule / Question:
+  → 下列命中在猫笔刀原文中偶有出现，请结合语境判断：自然人话可留，空洞套话则删改。
+
+## EXEMPT（档位 1 预期豁免，O5）
+
+- [single_sentence_paragraph] count=1 — 档位 1 预期豁免（O5）：50 字以上逗号长溜单句段预期豁免（≤20 字电报体连排仍禁）
+- [number_density] count=0 — 档位 1 预期豁免（O5）：原文 90.3% 命中；数字质量改由 §3.8 参照物纪律把关
+- [embedded_links] count=0 — 档位 1 预期豁免（O5）：公众号正文不支持外链，来源留 source_contract
+- [repeated_url] count=0 — 档位 1 预期豁免（O5）：公众号正文不支持外链，无需检查重复挂链
+- [domain_anchor] count=0 — 档位 1 预期豁免（O5）：公众号正文不支持外链，无需检查域名锚文本
+- [h2_count] count=0 — 档位 1 预期豁免（O5）：上游要求 1–4 个 H2，与档位 1 相反；档位 1 零 H2 由 tier1_h2_forbidden 反向硬拦
+- [bei_passive] count=1 — 档位 1 预期豁免（O5）：原文 90.3% 命中；单个口语「被」放行，连续被动排比仍由 passive_parallelism 硬拦
+- [char_count] count=1325 — 档位 1 预期豁免（O5）：单题 800–1300 字，夜报 1200–2000 字
+
+## INFO（通过项）
+
+- [em_dash] count=0
+- [bracket_gloss] count=0 (档位 1 白名单补全：放行股票/期货/型号代码（如 hk8007、lh2703）)
+- [eval_label] count=0
+- [polarity] count=0 (档位 1 降为 REVIEW：原文 9.7% 自然直给，交主编判断是否过度剧烈修辞)
+- [meta_preamble] count=0
+- [not_x_but_y] count=0 (档位 1 降为 REVIEW：原文 9.7% 自然用于口语纠偏，交主编判断是否为假对立模板)
+- [when_clause] count=0 (档位 1 精确化：排除「当年/当时…的时候」假阳性；「在…的时候」降入 when_clause_review)
+- [banned_word] count=0 (档位 1 精确分级：硬/稳普通词及 6 个日常词放行、评价用法仍 HARD；5 个轻过渡词降入 banned_word_review)
+- [bare_url] count=0
+- [english_density] count=0 (单段英文词 >20（链接不计）)
+- [title_book_marks] count=0
+- [passive_parallelism] count=0 (连续 ≥3 个「被」或「被…、被…」排比；单个「被」仍由 bei_passive 提示)
+- [bold_overuse] count=0 (档位 1 新增 P1：全文加粗=1（上限 2），独立加粗金句=0)
+- [ending_homework] count=0 (档位 1 新增 P2：禁止号召读者「下次先问自己一句 / 明天不妨先翻一遍」式布置作业)
+- [transition_cliche] count=0 (档位 1 新增 P3：拦截过渡套话、翻译腔转折与假熟络表演)
+- [report_relay] count=0 (档位 1 新增 P4：改写英文长帖时的转述汇报句，交主编压成直接事实陈述)
+- [advisor_parallel] count=0 (档位 1 新增 P5：拦截「**先说X** / **再说Y** / 先说结论：」总分总路标)
+- [tier1_h2_forbidden] count=0 (档位 1 新增 P6：档位 1（体裁 A/B）零 H2 小标题，话题切换用单独一行 ……)
+- [self_elevation_and_slang] count=0 (档位 1 新增 P7：拦截「其实一年前我就主张」式自我抬高与熟络表演词)
+- [exclamation_mark] count=0 (档位 1 新增 P8a：排除引号与 > 引用块内的感叹号；正文感叹号由主编按 §6.6 清除)
+- [source_spam] count=0 (档位 1 新增 P8b：同一第三方来源「据XX…」全文出现 ≥2 次)
+
+EXIT=0
