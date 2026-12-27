@@ -1,0 +1,29 @@
+name: Writing Tools CI
+
+on:
+  push:
+    paths:
+      - "adhoc_jobs/2026/20261211-orca-writing-bot-liudan/**"
+      - ".github/workflows/writing-tools-ci.yml"
+  pull_request:
+    paths:
+      - "adhoc_jobs/2026/20261211-orca-writing-bot-liudan/**"
+      - ".github/workflows/writing-tools-ci.yml"
+
+jobs:
+  writing-tools-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Clone writing-skill overlay for prose lint & gate2 tests
+        run: |
+          mkdir -p external_skills
+          git clone --depth 1 --branch master https://github.com/grapeot/writing-skill.git external_skills/writing-skill
+
+      - name: Run writing tools unit tests
+        run: python3 -m unittest discover -s adhoc_jobs/2026/20261211-orca-writing-bot-liudan -p 'test_*.py' -v

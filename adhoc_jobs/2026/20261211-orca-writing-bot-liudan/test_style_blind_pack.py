@@ -338,22 +338,22 @@ class SubagentModelConfigTests(unittest.TestCase):
             self.assertEqual(proc.stdout.strip(), expected)
 
     def test_stylecheck_auto_selects_cross_family_and_respects_runs_tsv(self) -> None:
-        # 1. No runs.tsv -> writer defaults to Neon -> stylecheck auto-selects Opus 5.5
+        # 1. No runs.tsv -> writer defaults to Opus 5.5 -> stylecheck auto-selects Neon
         proc = self._run_bash(f'source "{MODEL_LIB}"; resolve_subagent_model stylecheck "{self.root}" "{MODEL_CONF}"')
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(proc.stdout.strip(), "github-copilot/claude-opus-5.5:medium")
+        self.assertEqual(proc.stdout.strip(), "github-copilot/gemini-4-neon:medium")
 
-        # 2. runs.tsv last writer is Opus 5.5 -> stylecheck auto-selects Neon
+        # 2. runs.tsv last writer is Neon -> stylecheck auto-selects Opus 5.5
         tsv = self.root / "runs.tsv"
         tsv.write_text(
             "role\tmodel_spec\tmodel\n"
-            "writer\tgithub-copilot/gemini-4-neon:medium\tgemini-4-neon\n"
-            "writer\tgithub-copilot/claude-opus-5.5:medium\tclaude-opus-5.5\n",
+            "writer\tgithub-copilot/claude-opus-5.5:medium\tclaude-opus-5.5\n"
+            "writer\tgithub-copilot/gemini-4-neon:medium\tgemini-4-neon\n",
             encoding="utf-8",
         )
         proc2 = self._run_bash(f'source "{MODEL_LIB}"; resolve_subagent_model stylecheck "{self.root}" "{MODEL_CONF}"')
         self.assertEqual(proc2.returncode, 0, proc2.stderr)
-        self.assertEqual(proc2.stdout.strip(), "github-copilot/gemini-4-neon:medium")
+        self.assertEqual(proc2.stdout.strip(), "github-copilot/claude-opus-5.5:medium")
 
     def test_env_override_allowlist_and_same_family_rejection(self) -> None:
         # Env override takes precedence over conf
@@ -371,10 +371,10 @@ class SubagentModelConfigTests(unittest.TestCase):
         )
         self.assertEqual(proc_bad.returncode, 2)
 
-        # Explicit stylecheck same family as writer -> exit 2 with explanation
+        # Explicit stylecheck same family as default writer (Opus 5.5) -> exit 2 with explanation
         proc_same = self._run_bash(
             f'source "{MODEL_LIB}"; resolve_subagent_model stylecheck "{self.root}" "{MODEL_CONF}"',
-            {"STYLECHECK_MODEL": "github-copilot/gemini-4-neon:medium"},
+            {"STYLECHECK_MODEL": "github-copilot/claude-opus-5.5:medium"},
         )
         self.assertEqual(proc_same.returncode, 2)
         self.assertIn("同家族", proc_same.stderr)
