@@ -22,7 +22,7 @@
 
 这种活他干得停不下来。有报道说，那次之后他一口气亲自演了 25 个角色动作；他还做过一个虚幻 5 的滑雪原型，觉得不对，几秒钟就决定整个删掉。没人给他排期，也没人验收，加多少功能、删多少画面，全都是他自己定的。
 
-xQc 这么干，正好接上我昨天那篇 [大睡理论 - The Big Sleep Theory](https://mp.weixin.qq.com/s?__biz=MzUwOTMyNjExMw==&mid=2247485476&idx=1&sn=5961d02370da747719dcb31b697569ab&scene=21#wechat_redirect) 的判断。我说大睡理论只适合已经懂 AI 的人，小白照搬，睡丢掉的是判断力。xQc 写不了代码，在 AI 开发上算小白，他没去等下一个模型，判断力却在直播 vibe coding 时一点点攒了出来。
+xQc 这么干，正好接上我昨天那篇 [大睡理论 - The Big Sleep Theory](https://mp.weixin.qq.com/s?__biz=MzUwOTMyNjExMw==&mid=2247485476&idx=1&sn=5961d02370da747719dcb31b697569ab&scene=21#wechat_redirect) 的判断。我说大睡理论只适合已经懂 AI 的人，小白照搬，丢掉的是判断力。xQc 写不了代码，在 AI 开发上算小白，他没去等下一个模型，判断力却在直播 vibe coding 时一点点攒了出来。
 
 有报道说，xAI 和 Claude Code 团队出身的两位工程师连线进他直播间，教他先把核心玩法做扎实，别光喊做酷一点，直接给模型看参考视频。后一条，他在地板上滚那两圈就已经做到了。
 
