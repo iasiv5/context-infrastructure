@@ -1,0 +1,5 @@
+=== GATE 2 DENSITY CHECK (cjk_chars=1085, threshold=3.00/千字, mode=2-round-stable) ===
+Article: /home/ubuntu/workspace/context-infrastructure/contexts/blog/content/2026-12-27-xqc-big-labor.md
+  Round 1 [cold_read_r3.md]: REREAD_COUNT=2 | density=1.84/千字 | TERMINAL_VERDICT=SHIP -> PASS
+  Round 2 [cold_read_r4.md]: REREAD_COUNT=2 | density=1.84/千字 | TERMINAL_VERDICT=SHIP -> PASS
+GATE2_RESULT: PASS
