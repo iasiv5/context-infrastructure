@@ -118,7 +118,7 @@ python3 $D/style_blind_pack.py score <结果目录>/stylecheck-N.md <结果目�
   - `bracket_gloss`：补全放行股票/期货/型号代码（如 `hk8007`、`lh2703`）；真中英互注仍 `HARD`。
   - `not_x_but_y`、`polarity` 及 5 个轻过渡词（值得、值得一提、毫无疑问、需要注意的是、这意味着）降为 `REVIEW`；其余重度 AI 腔禁词、破折号、元前导、标题书名号、裸 URL、被动排比仍 `HARD`。
 - **档位 1 新增规则（P1–P8，全部留在包装层）**：
-  - `HARD`：`bold_overuse`（全文加粗 >4 处或独立加粗金句）、`ending_homework`（结尾布置作业）、`transition_cliche`（过渡套话/翻译腔转折/假熟络）、`advisor_parallel`（总分总加粗路标/先说结论）、`tier1_h2_forbidden`（正文出现 `##` 小标题）、`self_elevation_and_slang`（自我抬高与熟络表演词）。
+  - `HARD`：`bold_overuse`（全文加粗 >5 处或独立加粗金句）、`ending_homework`（结尾布置作业）、`transition_cliche`（过渡套话/翻译腔转折/假熟络）、`advisor_parallel`（总分总加粗路标/先说结论）、`tier1_h2_forbidden`（正文出现 `##` 小标题）、`self_elevation_and_slang`（自我抬高与熟络表演词）。
   - `REVIEW`：`report_relay`（英文改写转述汇报句）、`exclamation_mark`（非引语感叹号，已排除引号与 `>` 引用块）、`source_spam`（同一来源「据XX…」重复 ≥2 次）。
 
 ### O6. writer 输入与模型
