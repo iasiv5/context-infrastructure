@@ -5,7 +5,7 @@
       {
         "type": "command",
         "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./.github/hooks/pre-session.ps1",
-        "bash": "PY=$(command -v python3 || command -v python || echo .venv/bin/python); \"$PY\" periodic_jobs/ai_heartbeat/src/v0/heartbeat_preflight.py --hook-mode || true",
+        "bash": "bash tools/heartbeat_hook.sh",
         "cwd": ".",
         "timeoutSec": 120
       }

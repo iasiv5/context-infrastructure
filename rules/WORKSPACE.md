@@ -8,7 +8,7 @@
 - 写文章的任务留档：`adhoc_jobs/writing/<YYYYMMDD>-<slug>/`（brief、草稿、验收、审阅记录）；成稿进 `contexts/blog/content/<YYYY-MM-DD>-<slug>.md`
 - 写代码 / 工具类一次性项目：`adhoc_jobs/<project>/`
 - 存量留档（不搬迁，新内容按上面两条走）：`adhoc_jobs/articles_archive/`（2026-05 及更早的文章）、`adhoc_jobs/2026/`（2026-05 起的文章与讲稿，以及两个 orca bot 项目目录）；`adhoc_jobs/scripts_archive/`、`adhoc_jobs/webpage/` 是早期迁移来的零散归档
-- 工具脚本：`tools/`（fork 自有 `tools/check_repo_health.py`、`tools/install_overlays.py`、`tools/cold_read_gate.py`、`tools/render-cards.sh`；其余为上游带来的个人工具）
+- 工具脚本：`tools/`（fork 自有 `tools/check_repo_health.py`、`tools/install_overlays.py`、`tools/cold_read_gate.py`、`tools/render-cards.sh`、`tools/heartbeat_hook.sh`，单元测试在 `tools/tests/`；其余为上游带来的个人工具）
 - 定时任务：`periodic_jobs/`
 - 外部 skill overlay 清单与一键安装：`.github/deps.yml` + `python tools/install_overlays.py`（没有 `python` 命令的机器用 `python3`；新机器 setup 先跑它，`--check` 只校验）
 - 本机临时产物（.gitignore 排除，可随时重建）：`local-tests/`（卡片渲染输出）、`.cache/`（字体缓存）
