@@ -12,7 +12,8 @@
    （仅 merge 落地后立即跑才有意义）
 4. 会话必读的路由文档（AGENTS.md / rules/WORKSPACE.md / rules/skills/INDEX.md /
    rules/WRITING_VOICE.md）反引号内的仓库根相对路径真实存在，防改名或删目录
-   后留下死链；带占位符（<x>、*、{}）的片段与 HTML 注释里的示例不查
+   后留下死链；带占位符（<x>、*、{}）的片段与 HTML 注释里的示例不查；被
+   .gitignore 排除的路径缺失不算死链（嵌套子仓、缓存、overlay 只存在于部分机器）
 
 语义抽查（fork 曾改文件 hunk 级是否重叠）不在脚本能力内，仍须人工。
 
@@ -157,6 +158,17 @@ def check_sync_anchor(root: Path, post_sync: bool) -> tuple[bool, list[str]]:
     return not problems, problems + [detail]
 
 
+def is_gitignored(root: Path, candidate: str) -> bool:
+    """路径是否被 .gitignore 排除。这类路径（嵌套子仓、缓存、overlay）只存在于
+    部分机器上，缺失是正常现象。不在 git 仓库里时按「未被排除」处理。"""
+    stem = candidate.rstrip("/")
+    # 文件与目录两种写法都试：带斜杠的模式只匹配目录
+    for name in (stem, stem + "/"):
+        if run("git", "check-ignore", "-q", "--", name, cwd=root).returncode == 0:
+            return True
+    return False
+
+
 def check_routing_paths(root: Path, docs: tuple[Path, ...] = ROUTING_DOCS) -> tuple[bool, list[str]]:
     """Check 4: 会话必读文档里反引号内的仓库根相对路径存在。"""
     try:
@@ -164,11 +176,13 @@ def check_routing_paths(root: Path, docs: tuple[Path, ...] = ROUTING_DOCS) -> tu
     except OSError as exc:
         return False, [f"无法列出仓库根目录：{exc}"]
     problems: list[str] = []
+    optional = 0
     checked = 0
     for rel in docs:
+        shown = rel.as_posix()  # 报告里统一用正斜杠，和文档里的写法一致
         path = root / rel
         if not path.is_file():
-            problems.append(f"{rel}: 文件不存在")
+            problems.append(f"{shown}: 文件不存在")
             continue
         text = path.read_text(encoding="utf-8")
         # 去掉 HTML 注释但保留行数，注释里的示例路径不算数，行号也要对得上
@@ -183,10 +197,16 @@ def check_routing_paths(root: Path, docs: tuple[Path, ...] = ROUTING_DOCS) -> tu
                     if candidate.split("/", 1)[0] not in top_entries:
                         continue
                     checked += 1
-                    if not (root / candidate).exists():
-                        problems.append(f"{rel}:{lineno}: 路径不存在 -> {candidate}")
+                    if (root / candidate).exists():
+                        continue
+                    if is_gitignored(root, candidate):
+                        optional += 1
+                        continue
+                    problems.append(f"{shown}:{lineno}: 路径不存在 -> {candidate}")
     summary = f"{len(docs)} 份文档中 {checked} 个内联路径"
-    detail = summary + ("全部存在" if not problems else f"，{len(problems)} 处不存在")
+    detail = summary + (f"，{len(problems)} 处不存在" if problems else "全部存在")
+    if optional:
+        detail += f"（另有 {optional} 个被 .gitignore 排除的路径本机没有，属正常）"
     return not problems, problems + [detail]
 
 

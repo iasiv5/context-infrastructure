@@ -63,6 +63,22 @@ class RoutingPathsTest(unittest.TestCase):
         ok, lines = self.check(text)
         self.assertTrue(ok, lines)
 
+    def test_gitignored_path_may_be_absent(self) -> None:
+        """嵌套子仓、缓存、overlay 被 .gitignore 排除，只存在于部分机器，缺失不是死链。"""
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        (self.root / ".gitignore").write_text("adhoc_jobs/nested/\n", encoding="utf-8")
+        (self.root / "adhoc_jobs").mkdir()
+        ok, lines = self.check("子仓 `adhoc_jobs/nested/`，死链 `adhoc_jobs/missing/`")
+        self.assertFalse(ok)
+        self.assertEqual(len(lines), 2, lines)
+        self.assertIn("adhoc_jobs/missing/", lines[0])
+        self.assertIn("1 个被 .gitignore 排除", lines[1])
+        # 被排除的路径存在时照常通过，也不再单独提起
+        (self.root / "adhoc_jobs" / "missing").mkdir()
+        ok, lines = self.check("子仓 `adhoc_jobs/nested/`，目录 `adhoc_jobs/missing/`")
+        self.assertTrue(ok, lines)
+        self.assertIn("全部存在", lines[-1])
+
     def test_missing_doc_is_reported(self) -> None:
         ok, lines = health.check_routing_paths(self.root, (Path("AGENTS.md"), Path("rules/NOPE.md")))
         self.assertFalse(ok)
