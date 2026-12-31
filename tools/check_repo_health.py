@@ -17,7 +17,10 @@
 语义抽查（fork 曾改文件 hunk 级是否重叠）不在脚本能力内，仍须人工。
 
 仅用标准库；无 pip 的机器（DSH Linux 服务器）可直接跑：
-    python3 tools/check_repo_health.py [--post-sync]
+    python tools/check_repo_health.py [--post-sync]
+
+Windows 与 Linux 行为一致：子进程输出固定按 UTF-8 解码、标准输出固定 UTF-8，
+不依赖系统代码页；冲突标记的行尾容忍 CRLF。
 """
 
 from __future__ import annotations
@@ -28,7 +31,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-CONFLICT_HARD = re.compile(r"^<{7}(?: |$)|^>{7}(?: |$)", re.M)
+# 行尾容忍 \r：Windows 按 autocrlf 检出后，工作区文件是 CRLF
+CONFLICT_HARD = re.compile(r"^<{7}(?: |\r?$)|^>{7}(?: |\r?$)", re.M)
 CONFLICT_SEP = re.compile(r"^={7}\s*$", re.M)
 MD_LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 ANCHOR = re.compile(r"锚定\s+`?([0-9a-f]{7,40})`?")
@@ -51,7 +55,11 @@ PLACEHOLDER = re.compile(r"[<>{}*$\\]")
 
 
 def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(args, capture_output=True, text=True, cwd=cwd)
+    # git 的输出（路径、提交号）固定按 UTF-8 解码，不交给 locale 决定：
+    # 非 UTF-8 代码页的 Windows 上，中文路径会让默认解码直接抛异常
+    return subprocess.run(
+        args, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=cwd
+    )
 
 
 def git(*args: str, cwd: Path | None = None) -> str:
@@ -183,6 +191,11 @@ def check_routing_paths(root: Path, docs: tuple[Path, ...] = ROUTING_DOCS) -> tu
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        # 输出固定 UTF-8：被 agent 或 CI 以管道接收时不依赖代码页，也不会因无法编码而中断
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     parser = argparse.ArgumentParser(description="iasi fork 机械体检（冲突标记 / INDEX 链接 / 同步基线 / 路由文档内联路径）")
     parser.add_argument("--post-sync", action="store_true", help="merge 落地后立即跑：断言 origin/main 零领先于基线锚点")
     parser.add_argument("--index", type=Path, default=INDEX_DEFAULT, help="INDEX.md 路径（默认 rules/skills/INDEX.md）")

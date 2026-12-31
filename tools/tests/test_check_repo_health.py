@@ -1,6 +1,8 @@
 """check_repo_health.py 的单元测试：只用标准库，unittest 直接跑。
 
-    python3 -m unittest discover -s tools/tests -p 'test_*.py' -v
+    python -m unittest discover -s tools/tests -p test_*.py -v
+
+模式不要加引号：cmd.exe 会把引号当成模式的一部分，结果是 0 个测试却显示通过。
 """
 
 from __future__ import annotations
@@ -8,6 +10,7 @@ from __future__ import annotations
 import importlib.util
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -66,6 +69,26 @@ class RoutingPathsTest(unittest.TestCase):
         self.assertTrue(any("rules/NOPE.md" in line for line in lines), lines)
 
 
+class EncodingTest(unittest.TestCase):
+    """解码与输出不依赖系统代码页：中文 Windows 默认 GBK，英文 Windows 是 cp1252。"""
+
+    def test_subprocess_output_is_decoded_as_utf8(self) -> None:
+        code = "import sys; sys.stdout.buffer.write('中文路径'.encode('utf-8'))"
+        result = health.run(sys.executable, "-c", code)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "中文路径")
+
+    def test_bare_conflict_markers_are_found_with_crlf(self) -> None:
+        # Windows 按 autocrlf 检出后行尾是 CRLF；只按 \n 切行时每行末尾留着 \r
+        lines = "正文\r\n<<<<<<<\r\nours\r\n=======\r\ntheirs\r\n>>>>>>>\r\n".split("\n")
+        flagged = [i for i, line in enumerate(lines, 1) if health.CONFLICT_HARD.search(line)]
+        self.assertEqual(flagged, [2, 6])
+
+    def test_short_or_glued_markers_are_not_flagged(self) -> None:
+        for line in ("<<< x", "<<<8 eight\r", "<<<<<<<glued\r", "正文 >>>>>>> tail"):
+            self.assertIsNone(health.CONFLICT_HARD.search(line), line)
+
+
 class SyncAnchorTest(unittest.TestCase):
     """临时 git 仓库：iasi 先合过一次 main（旧锚点），之后 main 又领先两个提交。"""
 
@@ -76,10 +99,13 @@ class SyncAnchorTest(unittest.TestCase):
         self._cwd = os.getcwd()
         self.addCleanup(os.chdir, self._cwd)
         os.chdir(self.repo)
-        # 屏蔽全局 git 配置：签名、全局 hooks、模板目录都不该影响测试仓库
+        # 屏蔽全局与系统 git 配置：签名、全局 hooks、模板目录都不该影响测试仓库。
+        # 不用 os.devnull：Windows 上它是 nul，git 对它的处理没有把握，空文件两边都稳。
+        global_config = self.repo / "empty.gitconfig"
+        global_config.write_text("", encoding="utf-8")
         self.env = dict(
             os.environ,
-            GIT_CONFIG_GLOBAL=os.devnull,
+            GIT_CONFIG_GLOBAL=str(global_config),
             GIT_CONFIG_NOSYSTEM="1",
             GIT_AUTHOR_NAME="test",
             GIT_AUTHOR_EMAIL="test@example.com",
