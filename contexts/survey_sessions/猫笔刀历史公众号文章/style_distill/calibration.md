@@ -1,6 +1,6 @@
 # 31 篇原文对 `WRITING_VOICE.md`（v2.1）的全量校准报告
 
-> 校准时间：2026-12-25 | 校准语料：`../2026-12-24（30）历史文章.md` 全量 31 篇原文（去独立 `图片` 占位行后拆分匿名化为 `art_01.md`–`art_31.md`） | 定性盲评：`run_subagent.sh coldread`（`github-copilot/gemini-4-neon:medium`，无工具隔离上下文，分 5 批串行盲评，不告知作者身份） | 原始记录：`.dsh-research/liudan-runs/20261225-nuwa-maobidao/calibration/`（`mech_stats.json`、`lint_stats.json`、`coldread-1.md`–`coldread-5.md`、`runs.tsv`）。
+> 校准时间：2026-12-25 | 校准语料：`../2026-12-24（31）历史文章.md` 全量 31 篇原文（去独立 `图片` 占位行后拆分匿名化为 `art_01.md`–`art_31.md`） | 定性盲评：`run_subagent.sh coldread`（`github-copilot/gemini-4-neon:medium`，无工具隔离上下文，分 5 批串行盲评，不告知作者身份） | 原始记录：`.dsh-research/liudan-runs/20261225-nuwa-maobidao/calibration/`（`mech_stats.json`、`lint_stats.json`、`coldread-1.md`–`coldread-5.md`、`runs.tsv`）。
 >
 > **状态**：仅出具校准结论与改法建议，暂未据此修改 `rules/WRITING_VOICE.md`，待主人拍板。
 

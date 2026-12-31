@@ -1,6 +1,6 @@
 # 档位 1（AI 猫笔刀）Gate 1 Lint 校准与全量规则审查报告
 
-> 校准时间：2026-12-25 | 人类语料：31 篇猫笔刀原文（`../2026-12-24（30）历史文章.md` 拆分稿 `art_01.md`–`art_31.md`） | AI 语料：31 篇历史 AI 稿（`liudan-runs/*/writer-*.md`、`nuwa-maobidao` 作答稿、`contexts/blog/content/` 8 篇 git 最早版本） | 约束：上游 `external_skills/writing-skill/` 零改动。
+> 校准时间：2026-12-25 | 人类语料：31 篇猫笔刀原文（`../2026-12-24（31）历史文章.md` 拆分稿 `art_01.md`–`art_31.md`） | AI 语料：31 篇历史 AI 稿（`liudan-runs/*/writer-*.md`、`nuwa-maobidao` 作答稿、`contexts/blog/content/` 8 篇 git 最早版本） | 约束：上游 `external_skills/writing-skill/` 零改动。
 
 ---
 
@@ -168,7 +168,7 @@
 
 ### 6.3 验证用到的全部文件清单（共 62 篇）
 
-- **人类端（31 篇）**：`/home/ubuntu/workspace/.dsh-research/liudan-runs/20261225-nuwa-maobidao/calibration/articles/art_01.md` 至 `art_31.md`（切分自 `contexts/survey_sessions/猫笔刀历史公众号文章/2026-12-24（30）历史文章.md`）。
+- **人类端（31 篇）**：`/home/ubuntu/workspace/.dsh-research/liudan-runs/20261225-nuwa-maobidao/calibration/articles/art_01.md` 至 `art_31.md`（切分自 `contexts/survey_sessions/猫笔刀历史公众号文章/2026-12-24（31）历史文章.md`）。
 - **AI 端 — `liudan-runs` 初稿与 nuwa 作答稿（23 篇）**：
   - `/home/ubuntu/workspace/.dsh-research/liudan-runs/20261218-openbmc-ai-assistant/writer-1.md`, `writer-2.md`
   - `/home/ubuntu/workspace/.dsh-research/liudan-runs/20261221-ai-2027-value-retention/writer-1.md`, `writer-2.md`
