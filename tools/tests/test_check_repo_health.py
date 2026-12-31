@@ -79,6 +79,39 @@ class RoutingPathsTest(unittest.TestCase):
         self.assertTrue(ok, lines)
         self.assertIn("全部存在", lines[-1])
 
+    def test_wrong_case_is_reported_on_every_filesystem(self) -> None:
+        """Windows / macOS 的文件系统不区分大小写，exists() 会放行；写错大小写的路径到 Linux 上才是死链。"""
+        (self.root / "rules" / "WORKSPACE.md").write_text("x", encoding="utf-8")
+        (self.root / "rules" / "x.md").write_text("x", encoding="utf-8")
+        ok, lines = self.check("首段也查 `RULES/x.md`；文件 `Rules/WORKSPACE.md`；目录 `CONTEXTS/blog/content/`")
+        self.assertFalse(ok)
+        self.assertEqual(
+            lines[:3],
+            [
+                "AGENTS.md:1: 大小写不一致 -> RULES/x.md（实际是 rules/x.md）",
+                "AGENTS.md:1: 大小写不一致 -> Rules/WORKSPACE.md（实际是 rules/WORKSPACE.md）",
+                "AGENTS.md:1: 大小写不一致 -> CONTEXTS/blog/content/（实际是 contexts/blog/content/）",
+            ],
+            lines,
+        )
+
+    def test_locate_path_prefers_the_exact_name(self) -> None:
+        # Linux 上可以同时有 contexts 与 Contexts 两个目录。用假的目录列表测，三个系统结果一致
+        root = Path("/repo")
+        tree = {root: ["contexts", "Contexts"], root / "contexts": ["b.md"], root / "Contexts": ["a.md"]}
+
+        def names_of(directory: Path) -> list[str]:
+            return tree.get(directory, [])
+
+        self.assertEqual(health.locate_path(root, "Contexts/a.md", names_of), (True, None))
+        self.assertEqual(health.locate_path(root, "contexts/b.md", names_of), (True, None))
+        self.assertEqual(health.locate_path(root, "contexts/a.md", names_of), (True, "Contexts/a.md"))
+        self.assertEqual(health.locate_path(root, "contexts/c.md", names_of), (False, None))
+        self.assertEqual(health.locate_path(root, "contexts/b.md/x", names_of), (False, None))
+        self.assertEqual(health.locate_path(root, "contexts/B.md", names_of), (True, "contexts/b.md"))
+        self.assertEqual(health.locate_path(root, "Contexts/A.md", names_of), (True, "Contexts/a.md"))
+        self.assertEqual(health.locate_path(root, "CONTEXTS/A.MD", names_of), (True, "Contexts/a.md"))
+
     def test_missing_doc_is_reported(self) -> None:
         ok, lines = health.check_routing_paths(self.root, (Path("AGENTS.md"), Path("rules/NOPE.md")))
         self.assertFalse(ok)

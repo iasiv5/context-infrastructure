@@ -13,7 +13,8 @@
 4. 会话必读的路由文档（AGENTS.md / rules/WORKSPACE.md / rules/skills/INDEX.md /
    rules/WRITING_VOICE.md）反引号内的仓库根相对路径真实存在，防改名或删目录
    后留下死链；带占位符（<x>、*、{}）的片段与 HTML 注释里的示例不查；被
-   .gitignore 排除的路径缺失不算死链（嵌套子仓、缓存、overlay 只存在于部分机器）
+   .gitignore 排除的路径缺失不算死链（嵌套子仓、缓存、overlay 只存在于部分
+   机器）；路径逐段区分大小写比对，Windows / macOS 上写错大小写到 Linux 才暴露
 
 语义抽查（fork 曾改文件 hunk 级是否重叠）不在脚本能力内，仍须人工。
 
@@ -30,6 +31,8 @@ import argparse
 import re
 import subprocess
 import sys
+import unicodedata
+from collections.abc import Callable
 from pathlib import Path
 
 # 行尾容忍 \r：Windows 按 autocrlf 检出后，工作区文件是 CRLF
@@ -169,12 +172,64 @@ def is_gitignored(root: Path, candidate: str) -> bool:
     return False
 
 
+def _same_name(left: str, right: str) -> bool:
+    """两个文件名是否等价：只做 NFC 归一，区分大小写（macOS 的文件名是 NFD）。"""
+    return unicodedata.normalize("NFC", left) == unicodedata.normalize("NFC", right)
+
+
+def locate_path(
+    root: Path, candidate: str, names_of: Callable[[Path], list[str]]
+) -> tuple[bool, str | None]:
+    """逐段按原样解析仓库根相对路径，区分大小写。
+
+    返回 (是否存在, 实际写法)。实际写法只在某一段的大小写与文档不一致时给出：
+    Windows 和 macOS 的文件系统不区分大小写，exists() 会放行，但同一条路径到
+    Linux 上就是死链，所以这里拿目录里的真实名字逐段比对。
+    """
+    segments = candidate.rstrip("/").split("/")
+
+    def walk(directory: Path, index: int, parts: list[str], mismatch: bool) -> tuple[bool, str | None]:
+        if index == len(segments):
+            if not mismatch:
+                return True, None
+            return True, "/".join(parts) + ("/" if candidate.endswith("/") else "")
+        segment = segments[index]
+        names = names_of(directory)
+        folded = unicodedata.normalize("NFC", segment).casefold()
+        exact = [name for name in names if _same_name(name, segment)]
+        # Linux 上可以同时有只差大小写的两个目录，所以只有大小写不同的同级条目也要逐个试
+        others = [
+            name
+            for name in names
+            if name not in exact and unicodedata.normalize("NFC", name).casefold() == folded
+        ]
+        for name, differs in [(n, False) for n in exact] + [(n, True) for n in others]:
+            found, actual = walk(directory / name, index + 1, parts + [name], mismatch or differs)
+            if found:
+                return found, actual
+        return False, None
+
+    return walk(root, 0, [], False)
+
+
 def check_routing_paths(root: Path, docs: tuple[Path, ...] = ROUTING_DOCS) -> tuple[bool, list[str]]:
-    """Check 4: 会话必读文档里反引号内的仓库根相对路径存在。"""
+    """Check 4: 会话必读文档里反引号内的仓库根相对路径存在，且大小写与磁盘一致。"""
     try:
-        top_entries = {entry.name for entry in root.iterdir()}
+        root_entries = [entry.name for entry in root.iterdir()]
     except OSError as exc:
         return False, [f"无法列出仓库根目录：{exc}"]
+    listings: dict[Path, list[str]] = {root: root_entries}
+    top_keys = {unicodedata.normalize("NFC", name).casefold() for name in root_entries}
+
+    def names_of(directory: Path) -> list[str]:
+        # 同一个目录一次体检只列一遍；不是目录或读不了时当作空的
+        if directory not in listings:
+            try:
+                listings[directory] = [entry.name for entry in directory.iterdir()]
+            except OSError:
+                listings[directory] = []
+        return listings[directory]
+
     problems: list[str] = []
     optional = 0
     checked = 0
@@ -193,18 +248,24 @@ def check_routing_paths(root: Path, docs: tuple[Path, ...] = ROUTING_DOCS) -> tu
                 if PLACEHOLDER.search(code):
                     continue
                 for candidate in INLINE_PATH.findall(code):
-                    # 首段不是仓库根下的条目：是别的仓库、家目录或 URL 里的路径，管不着
-                    if candidate.split("/", 1)[0] not in top_entries:
+                    # 首段不是仓库根下的条目：是别的仓库、家目录或 URL 里的路径，管不着。
+                    # 这里不区分大小写，首段写错大小写的路径留给下面去报
+                    first = unicodedata.normalize("NFC", candidate.split("/", 1)[0]).casefold()
+                    if first not in top_keys:
                         continue
                     checked += 1
-                    if (root / candidate).exists():
+                    found, actual = locate_path(root, candidate, names_of)
+                    if found and actual is None:
                         continue
-                    if is_gitignored(root, candidate):
-                        optional += 1
-                        continue
-                    problems.append(f"{shown}:{lineno}: 路径不存在 -> {candidate}")
+                    if not found:
+                        if is_gitignored(root, candidate):
+                            optional += 1
+                            continue
+                        problems.append(f"{shown}:{lineno}: 路径不存在 -> {candidate}")
+                    else:
+                        problems.append(f"{shown}:{lineno}: 大小写不一致 -> {candidate}（实际是 {actual}）")
     summary = f"{len(docs)} 份文档中 {checked} 个内联路径"
-    detail = summary + (f"，{len(problems)} 处不存在" if problems else "全部存在")
+    detail = summary + (f"，{len(problems)} 处有问题（不存在或大小写不一致）" if problems else "全部存在")
     if optional:
         detail += f"（另有 {optional} 个被 .gitignore 排除的路径本机没有，属正常）"
     return not problems, problems + [detail]
