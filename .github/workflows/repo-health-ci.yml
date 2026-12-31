@@ -1,0 +1,36 @@
+name: Repo Health CI
+
+# 体检脚本和它的单元测试在三个系统上各跑一遍。Windows 工作机与 Linux 服务器
+# 各自只能验证本机，代码页、路径分隔符、行尾这类跨平台差异靠这里兜底。
+
+on:
+  push:
+    branches: [iasi]
+
+concurrency:
+  group: repo-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  health:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 体检第 3 项要读 origin/main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Health check
+        run: python tools/check_repo_health.py
+
+      - name: Unit tests
+        run: python -m unittest discover -s tools/tests -p test_*.py -v
