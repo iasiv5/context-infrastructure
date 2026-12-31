@@ -96,12 +96,17 @@ class RoutingPathsTest(unittest.TestCase):
         )
 
     def test_locate_path_prefers_the_exact_name(self) -> None:
-        # Linux 上可以同时有 contexts 与 Contexts 两个目录。用假的目录列表测，三个系统结果一致
+        # Linux 上可以同时有 contexts 与 Contexts 两个目录。用假的目录列表测，三个系统结果一致；
+        # key 用 posix 字符串而不是 Path：WindowsPath 的相等比较不区分大小写，两个 key 会互相覆盖
         root = Path("/repo")
-        tree = {root: ["contexts", "Contexts"], root / "contexts": ["b.md"], root / "Contexts": ["a.md"]}
+        tree = {
+            "/repo": ["contexts", "Contexts"],
+            "/repo/contexts": ["b.md"],
+            "/repo/Contexts": ["a.md"],
+        }
 
         def names_of(directory: Path) -> list[str]:
-            return tree.get(directory, [])
+            return tree.get(directory.as_posix(), [])
 
         self.assertEqual(health.locate_path(root, "Contexts/a.md", names_of), (True, None))
         self.assertEqual(health.locate_path(root, "contexts/b.md", names_of), (True, None))
