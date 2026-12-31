@@ -103,7 +103,7 @@ def check_index_links(root: Path, index_rel: Path) -> tuple[bool, list[str]]:
     """Check 2: INDEX.md 相对链接可解析。"""
     index_path = root / index_rel
     if not index_path.is_file():
-        return False, [f"INDEX 文件不存在: {index_rel}"]
+        return False, [f"INDEX 文件不存在: {index_rel.as_posix()}"]
     index_dir = index_path.parent
     missing: list[str] = []
     total = 0
@@ -113,9 +113,9 @@ def check_index_links(root: Path, index_rel: Path) -> tuple[bool, list[str]]:
         total += 1
         resolved = (index_dir / target.split("#", 1)[0]).resolve()
         if not resolved.exists():
-            missing.append(f"{index_rel}: 断链 -> {target}")
+            missing.append(f"{index_rel.as_posix()}: 断链 -> {target}")
     detail = f"{total} 个相对链接全部可解析" if not missing else f"{len(missing)} 个断链"
-    return not missing, missing + [f"{index_rel}: {detail}"]
+    return not missing, missing + [f"{index_rel.as_posix()}: {detail}"]
 
 
 def check_sync_anchor(root: Path, post_sync: bool) -> tuple[bool, list[str]]:
