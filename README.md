@@ -34,10 +34,10 @@ context-infrastructure/
 ├── setup_guide.md               # 配置指引
 ├── .env.example                 # 环境变量模板
 ├── CLAUDE.md                    # Claude Code 入口（转发到 AGENTS.md）
+├── .claude/commands/            # Claude Code 斜杠命令（/ai-heartbeat 等）
+├── .dsh/skills/                 # DeepSeek Harness 斜杠命令（同名薄壳，与上一行手工同步）
 ├── .github/
 │   ├── copilot-instructions.md  # GitHub Copilot 入口（转发到 AGENTS.md）
-│   ├── prompts/
-│   │   └── ai-heartbeat.prompt.md # AI Heartbeat 主执行命令
 │   └── hooks/
 │       ├── ai-heartbeat.session-start.json # GitHub Copilot SessionStart 注册文件
 │       └── pre-session.ps1      # GitHub Copilot 会话前 hook（调用 heartbeat_preflight）

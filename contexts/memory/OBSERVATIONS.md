@@ -28,8 +28,9 @@ Date: YYYY-MM-DD
 # 搜索特定主题
 grep -n "关键词" contexts/memory/OBSERVATIONS.md
 
-# 搜索最近 N 天
-grep -A 20 "Date: $(date -v-7d +%Y-%m-%d)" contexts/memory/OBSERVATIONS.md
+# 先列出所有日期头，定位后再看某一天的内容
+grep -n "^Date:" contexts/memory/OBSERVATIONS.md
+grep -A 20 "Date: YYYY-MM-DD" contexts/memory/OBSERVATIONS.md
 ```
 
 或使用语义搜索做跨日期语义检索（安装 [semantic-search-skill](https://github.com/grapeot/semantic-search-skill)）。

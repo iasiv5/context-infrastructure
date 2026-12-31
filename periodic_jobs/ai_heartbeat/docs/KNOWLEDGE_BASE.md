@@ -23,7 +23,7 @@
 - **⚠️ 时间过滤必须用 `-newermt`，禁用 `-mtime`**: Windows git-bash 下 `find -mtime -N` 会静默返回空（2026-06-19 实测 `-mtime -1` 命中 0 文件，而 `-newermt` 正常命中），直接导致 observer 漏扫。正确写法：`find . -type f -newermt "YYYY-MM-DD 00:00" -not -newermt "YYYY-MM-DD 00:00"`（左闭右开区间，锚定 target_date）。
 
 ### 2.2 Blog 内容识别
-- **路径**: `contexts/blog/content/`（按本仓实际存在性扫描；本仓当前无此目录，存在时才校验 Date 字段）
+- **路径**: `contexts/blog/content/`（成稿层，按本仓实际存在性扫描）
 - **逻辑**: 绝不可仅凭文件变动列表（Git/Find）就判定为新内容。
 - **校验**: 必须读取 Markdown Header 中的 `Date` 字段。仅当 `Date` 为今天或当前观测区间时，才视为有效。忽略格式重排导致的旧文章误报。
 

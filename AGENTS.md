@@ -4,7 +4,7 @@ This folder is home. Treat it that way.
 
 ## Every Session
 
-**适用分支**：第 1-5 步服务本仓的写作与知识类任务。纯设计/渲染任务（DSH skill 驱动：社交卡片、PPT、网页排版等）可跳过 1-5 直达 §File Routing，但替用户执笔前仍先读语气档案（`guizang_voice` show）；第 6 步 overlay 检查只在写作任务前是阻塞项。
+**适用分支**：第 1-5 步服务本仓的写作与知识类任务。纯设计/渲染任务（DSH skill 驱动：社交卡片、PPT、网页排版等）可跳过 1-5 直达 §File Routing，但替用户执笔前仍先读 `rules/WRITING_VOICE.md`；第 6 步 overlay 检查只在写作任务前是阻塞项。
 
 Before doing anything else:
 
@@ -13,7 +13,7 @@ Before doing anything else:
 3. Read `rules/WORKSPACE.md` — file routing table, check before searching for files
 4. Read `rules/COMMUNICATION.md` — how to think and communicate (especially for non-coding tasks)
 5. Read `rules/skills/INDEX.md` — understand available skills
-6. **检查 external skill overlays（强制）**：运行 `python tools/install_overlays.py --check`。退出码非 0 即表示有 overlay 缺失，必须先运行 `python tools/install_overlays.py` 补齐 clone 再开始任何依赖它的工作（公司内网 git clone 超时加 `--proxy http://L7IC.inventec.com.cn:3129`）。**写作任务在检查通过前视为阻塞**：`rules/skills/` 下的写作 skill 只是转发桩，真正内容在本地 clone `external_skills/writing-skill/`；新机器 clone 主仓后该目录默认不存在，不补齐就没有写作 skill 可触发。
+6. **检查 external skill overlays（强制）**：运行 `python tools/install_overlays.py --check`（没有 `python` 命令的机器用 `python3`）。退出码非 0 即表示有 overlay 缺失，必须先运行 `python tools/install_overlays.py` 补齐 clone 再开始任何依赖它的工作（公司内网 git clone 超时加 `--proxy http://L7IC.inventec.com.cn:3129`）。**写作任务在检查通过前视为阻塞**：`rules/skills/` 下的写作 skill 只是转发桩，真正内容在本地 clone `external_skills/writing-skill/`；新机器 clone 主仓后该目录默认不存在，不补齐就没有写作 skill 可触发。
 
 ## Multi-Agent Nudge
 

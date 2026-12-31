@@ -103,7 +103,7 @@ L3 你已经配置好了（Step 1）。L1/L2 现在有两种运行方式：
 
 先确认这两个入口都能正常响应：
 1. `python periodic_jobs/ai_heartbeat/src/v0/heartbeat_preflight.py --help`
-2. 确认 `.github/prompts/ai-heartbeat.prompt.md` 已存在，并能在 chat 中作为 `/ai-heartbeat` 使用
+2. 确认 `.claude/commands/ai-heartbeat.md`（Claude Code）或 `.dsh/skills/ai-heartbeat.md`（DeepSeek Harness）已存在，并能在 chat 中作为 `/ai-heartbeat` 使用
 
 如果你在 GitHub Copilot 里启用了 hooks，这个 workspace 已自带 `.github/hooks/ai-heartbeat.session-start.json`；它会在 SessionStart 时调用 `.github/hooks/pre-session.ps1`，后者内部执行 `heartbeat_preflight.py --hook-dialog-spec`。Windows 默认弹窗提醒；若仓库 policy 关闭弹窗，则显示一个 8.88 秒自动消失的轻提醒窗，点击后复制 `/ai-heartbeat`，仍建议你在当前 chat 中运行 `/ai-heartbeat`。默认 policy 位于 `periodic_jobs/ai_heartbeat/config/reminder_policy.json`。
 
@@ -170,7 +170,7 @@ python periodic_jobs/ai_heartbeat/src/v0/heartbeat_preflight.py
 让 AI 完成任务后发邮件通知你。
 
 **需要**：Gmail App Password
-**配置**：参见 `rules/skills/send_email.md`
+**配置**：仓库自带 `tools/send_email_to_myself.py`（填 `GMAIL_USERNAME` / `GMAIL_APP_PASSWORD`，见 `.env.example`）；更多邮件能力见 `docs/SKILL_ECOSYSTEM.md` 的 Email 条目
 
 ---
 
@@ -195,7 +195,7 @@ A：可以用来理解系统的结构，但核心内容代表原作者的视角�
 A：✅ 标记的可以直接用。⚙️ 标记的需要替换配置（endpoint、API key、域名等）。BestPractice 类基本都可以直接用。更完整的工具型能力放在独立 public repo 里，见 [`docs/SKILL_ECOSYSTEM.md`](docs/SKILL_ECOSYSTEM.md)。
 
 **Q：`/ai-heartbeat` 需要什么依赖？**
-A：需要本地 Python 环境、workspace 文件读写权限，以及 `.github/prompts/ai-heartbeat.prompt.md`、`heartbeat_preflight.py`、`heartbeat_status_cli.py` 这条提醒与状态链可用。
+A：需要本地 Python 环境、workspace 文件读写权限，以及 `.claude/commands/ai-heartbeat.md`（Claude Code）或 `.dsh/skills/ai-heartbeat.md`（DeepSeek Harness）、`heartbeat_preflight.py`、`heartbeat_status_cli.py` 这条提醒与状态链可用。
 
 **Q：旧兼容入口还能用吗？**
 A：当前方案不再保留这些兼容入口。默认且唯一的执行路径是当前 chat 中的 `/ai-heartbeat`。
