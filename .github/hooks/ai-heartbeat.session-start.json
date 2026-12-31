@@ -5,7 +5,7 @@
       {
         "type": "command",
         "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./.github/hooks/pre-session.ps1",
-        "bash": "echo '[AI-Heartbeat] 当前为纯 Linux 环境，AI-Heartbeat 提醒弹窗尚未适配。如需手动检查，可在当前会话窗口中运行 /ai-heartbeat（指令）'",
+        "bash": "PY=$(command -v python3 || command -v python || echo .venv/bin/python); \"$PY\" periodic_jobs/ai_heartbeat/src/v0/heartbeat_preflight.py --hook-mode || true",
         "cwd": ".",
         "timeoutSec": 120
       }

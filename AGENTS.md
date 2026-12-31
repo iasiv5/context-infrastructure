@@ -26,7 +26,7 @@ Before doing anything else:
 
 ## SessionStart Hook: AI Heartbeat
 
-AI Heartbeat 的会前提醒由 `.github/hooks/pre-session.ps1` 直接处理。SessionStart hook 会在新会话开始时自动执行 `heartbeat_preflight.py`，检查 observer / reflector 是否到期并给出提醒。Windows 默认弹窗提醒；若仓库 policy 关闭弹窗，则显示一个 8.88 秒自动消失的轻提醒窗，点击后复制 `/ai-heartbeat`。如果需要处理，在当前 chat 中运行 `/ai-heartbeat`。
+AI Heartbeat 的会前提醒由 `.github/hooks/pre-session.ps1` 直接处理。SessionStart hook 会在新会话开始时自动执行 `heartbeat_preflight.py`，检查 observer / reflector 是否到期并给出提醒。Windows 默认弹窗提醒；若仓库 policy 关闭弹窗，则显示一个 8.88 秒自动消失的轻提醒窗，点击后复制 `/ai-heartbeat`。Linux 没有弹窗，同一份 hook 清单的 bash 分支直接跑 `heartbeat_preflight.py --hook-mode`，只在到期时输出一段文字提醒。如果需要处理，在当前 chat 中运行 `/ai-heartbeat`。
 
 ## File Routing
 

@@ -7,8 +7,9 @@
 确定当前操作系统对应的 Python 解释器路径（`<PYTHON>`）：
 
 1. 先尝试 `python --version`：如果成功，则 `<PYTHON> = python`
-2. 如果 python 不可用，尝试 `.\.venv\Scripts\python.exe --version`：如果成功，则 `<PYTHON> = .\.venv\Scripts\python.exe`
-3. 如果两者都不可用，停止并提示用户确保 Python 可用（Linux: 确保 python 在 PATH；Windows: 激活 .venv）
+2. 如果 python 不可用，尝试 `python3 --version`：如果成功，则 `<PYTHON> = python3`（Linux 服务器常见）
+3. 如果两者都不可用，尝试 `./.venv/bin/python --version`（Linux / macOS）或 `.\.venv\Scripts\python.exe --version`（Windows）：如果成功，则 `<PYTHON>` 取该路径
+4. 如果都不可用，停止并提示用户确保 Python 可用
 
 ## 执行合同
 
