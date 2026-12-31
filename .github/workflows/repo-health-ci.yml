@@ -19,7 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS 用 Intel 版：macos-latest 是 arm64，高峰期常排不上队，
+        # 15 分钟后被平台取消，等于这一腿从来没跑过
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@v4
         with:
