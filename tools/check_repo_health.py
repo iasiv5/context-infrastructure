@@ -7,8 +7,12 @@
    setext 标题不报，与硬标记同文件共存时才计为冲突残留）
 2. rules/skills/INDEX.md 相对链接全部可解析
 3. 同步基线锚点（OBSERVATIONS.md 最后一个「下次增量起点锚定」）真实存在、
-   可达当前分支 HEAD；加 --post-sync 时进一步断言 origin/main 零领先
+   可达当前分支 HEAD，且没有记账滞后（origin/main 的提交已合入当前分支、
+   锚点却停在这些提交之前）；加 --post-sync 时进一步断言 origin/main 零领先
    （仅 merge 落地后立即跑才有意义）
+4. 会话必读的路由文档（AGENTS.md / rules/WORKSPACE.md / rules/skills/INDEX.md /
+   rules/WRITING_VOICE.md）反引号内的仓库根相对路径真实存在，防改名或删目录
+   后留下死链；带占位符（<x>、*、{}）的片段与 HTML 注释里的示例不查
 
 语义抽查（fork 曾改文件 hunk 级是否重叠）不在脚本能力内，仍须人工。
 
@@ -30,6 +34,20 @@ MD_LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 ANCHOR = re.compile(r"锚定\s+`?([0-9a-f]{7,40})`?")
 INDEX_DEFAULT = Path("rules/skills/INDEX.md")
 OBSERVATIONS = Path("contexts/memory/OBSERVATIONS.md")
+ROUTING_DOCS = (
+    Path("AGENTS.md"),
+    Path("rules/WORKSPACE.md"),
+    Path("rules/skills/INDEX.md"),
+    Path("rules/WRITING_VOICE.md"),
+)
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+INLINE_CODE = re.compile(r"`([^`\n]+)`")
+# 仓库根相对路径：至少一个「段/」，末段可为空（目录写法以 / 结尾）；
+# 段内排除空白与常见标点，命令字符串里的路径也能单独取出来
+INLINE_PATH = re.compile(
+    r"(?<![\w.\-])((?:[^\s/`'\"<>|$*{}()\[\]，。；：、]+/)+[^\s/`'\"<>|$*{}()\[\]，。；：、]*)"
+)
+PLACEHOLDER = re.compile(r"[<>{}*$\\]")
 
 
 def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -92,7 +110,7 @@ def check_index_links(root: Path, index_rel: Path) -> tuple[bool, list[str]]:
 
 
 def check_sync_anchor(root: Path, post_sync: bool) -> tuple[bool, list[str]]:
-    """Check 3: 基线锚点存在、可达当前分支 HEAD；--post-sync 时要求 origin/main 零领先。"""
+    """Check 3: 基线锚点存在、可达 HEAD、无记账滞后；--post-sync 时要求 origin/main 零领先。"""
     obs = root / OBSERVATIONS
     if not obs.is_file():
         return False, [f"{OBSERVATIONS} 不存在，无法提取基线锚点"]
@@ -109,15 +127,63 @@ def check_sync_anchor(root: Path, post_sync: bool) -> tuple[bool, list[str]]:
     is_ancestor = run("git", "merge-base", "--is-ancestor", anchor, "HEAD")
     if is_ancestor.returncode != 0:
         problems.append(f"锚点 {anchor} 不可达当前分支 HEAD（基线记错或不在本分支）")
-    ahead = git("rev-list", "--count", f"{anchor}..origin/main").strip()
-    if post_sync and ahead != "0":
-        problems.append(f"--post-sync：origin/main 领先锚点 {anchor} 共 {ahead} 个提交，基线未推进")
-    detail = f"锚点 {anchor} 可达当前分支 HEAD，origin/main 领先 {ahead}"
+    try:
+        since_anchor = int(git("rev-list", "--count", f"{anchor}..origin/main").strip())
+        # 锚点之后、尚未合入当前分支的提交：两次同步之间的正常增量，不是问题
+        pending = int(git("rev-list", "--count", f"{anchor}..origin/main", "^HEAD").strip())
+    except (RuntimeError, ValueError) as exc:
+        return False, [f"无法核对 origin/main 相对锚点 {anchor} 的增量：{exc}"]
+    # 已在当前分支里、却晚于锚点的上游提交 = merge 做了但 OBSERVATIONS.md 没记账
+    merged_unrecorded = since_anchor - pending
+    if merged_unrecorded > 0:
+        problems.append(
+            f"同步基线记账滞后：origin/main 有 {merged_unrecorded} 个提交已合入当前分支，"
+            f"锚点 {anchor} 未推进（补记步骤见 rules/skills/bestpractice_forked_upstream_sync.md）"
+        )
+    if post_sync and since_anchor != 0:
+        problems.append(f"--post-sync：origin/main 领先锚点 {anchor} 共 {since_anchor} 个提交，基线未推进")
+    detail = (
+        f"锚点 {anchor} 可达当前分支 HEAD，origin/main 领先 {since_anchor}"
+        f"（{pending} 个待同步，{merged_unrecorded} 个已合入未记账）"
+    )
+    return not problems, problems + [detail]
+
+
+def check_routing_paths(root: Path, docs: tuple[Path, ...] = ROUTING_DOCS) -> tuple[bool, list[str]]:
+    """Check 4: 会话必读文档里反引号内的仓库根相对路径存在。"""
+    try:
+        top_entries = {entry.name for entry in root.iterdir()}
+    except OSError as exc:
+        return False, [f"无法列出仓库根目录：{exc}"]
+    problems: list[str] = []
+    checked = 0
+    for rel in docs:
+        path = root / rel
+        if not path.is_file():
+            problems.append(f"{rel}: 文件不存在")
+            continue
+        text = path.read_text(encoding="utf-8")
+        # 去掉 HTML 注释但保留行数，注释里的示例路径不算数，行号也要对得上
+        text = HTML_COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+        for lineno, line in enumerate(text.splitlines(), 1):
+            for code in INLINE_CODE.findall(line):
+                # 带占位符的片段是模式而非具体路径（按需生成的目录、命令模板），整段不查
+                if PLACEHOLDER.search(code):
+                    continue
+                for candidate in INLINE_PATH.findall(code):
+                    # 首段不是仓库根下的条目：是别的仓库、家目录或 URL 里的路径，管不着
+                    if candidate.split("/", 1)[0] not in top_entries:
+                        continue
+                    checked += 1
+                    if not (root / candidate).exists():
+                        problems.append(f"{rel}:{lineno}: 路径不存在 -> {candidate}")
+    summary = f"{len(docs)} 份文档中 {checked} 个内联路径"
+    detail = summary + ("全部存在" if not problems else f"，{len(problems)} 处不存在")
     return not problems, problems + [detail]
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="iasi fork 机械体检（冲突标记 / INDEX 链接 / 同步基线）")
+    parser = argparse.ArgumentParser(description="iasi fork 机械体检（冲突标记 / INDEX 链接 / 同步基线 / 路由文档内联路径）")
     parser.add_argument("--post-sync", action="store_true", help="merge 落地后立即跑：断言 origin/main 零领先于基线锚点")
     parser.add_argument("--index", type=Path, default=INDEX_DEFAULT, help="INDEX.md 路径（默认 rules/skills/INDEX.md）")
     args = parser.parse_args()
@@ -132,6 +198,7 @@ def main() -> int:
         ("冲突标记", check_conflict_markers(root)),
         ("INDEX 链接", check_index_links(root, args.index)),
         ("同步基线锚点", check_sync_anchor(root, args.post_sync)),
+        ("路由文档内联路径", check_routing_paths(root)),
     ]
 
     failed = False
